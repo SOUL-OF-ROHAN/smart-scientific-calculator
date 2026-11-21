@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Scientific Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header Bar -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">∑</div>
+      <span>SmartCalc</span>
+    </div>
+
+    <div class="header-controls">
+      <!-- Theme Switcher -->
+      <select id="themeSelect" class="theme-select" aria-label="Select Theme">
+        <option value="dark">🌙 Dark</option>
+        <option value="light">☀️ Light</option>
+        <option value="neon">⚡ Neon</option>
+        <option value="retro">📟 Retro LCD</option>
+      </select>
+
+      <!-- History Drawer Toggle -->
+      <button id="btnOpenHistory" class="control-btn" aria-label="Open Calculation History">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>History</span>
+      </button>
+
+      <!-- Keyboard Shortcuts Modal Toggle -->
+      <button id="btnShortcuts" class="control-btn" aria-label="View Keyboard Shortcuts">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>Keys (?)</span>
+      </button>
+
+      <!-- Test Suite Link -->
+      <a href="test.html" class="control-btn" title="Run Unit Test Suite">
+        <span>🧪 Tests</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Calculator Frame -->
+  <main class="calculator-frame" id="calculator" role="region" aria-label="Scientific Calculator">
+    <!-- Calculator Display Screen -->
+    <div class="calc-display" aria-live="polite">
+      <!-- Top Status Indicators -->
+      <div class="display-status-bar">
+        <div class="badges">
+          <span class="status-badge badge-deg-rad" id="degRadBadge">DEG</span>
+          <span class="status-badge badge-mem" id="memoryBadge" style="display: none;" title="Memory stored">M</span>
+          <span class="status-badge badge-2nd" id="secondBadge" style="display: none;">2nd</span>
+        </div>
+        <div class="live-preview" id="livePreview" aria-hidden="true"></div>
+      </div>
+
+      <!-- Expression History Line -->
+      <div class="display-expr" id="exprDisplay" aria-hidden="true"></div>
+
+      <!-- Main Result / Active Input Display -->
+      <div class="display-result-row">
+        <div class="display-result" id="resultDisplay" tabindex="0" role="textbox" aria-readonly="true" aria-label="Calculator display result">0</div>
+      </div>
+    </div>
+
+    <!-- Keypad -->
+    <div class="calc-keypad" id="keypad">
+      <!-- Memory Registers Bar -->
+      <div class="memory-bar">
+        <button type="button" class="btn-mem" data-action="memory-clear" title="Clear Memory (MC)">MC</button>
+        <button type="button" class="btn-mem" data-action="memory-recall" title="Recall Memory (MR)">MR</button>
+        <button type="button" class="btn-mem" data-action="memory-add" title="Add to Memory (M+)">M+</button>
+        <button type="button" class="btn-mem" data-action="memory-sub" title="Subtract from Memory (M-)">M-</button>
+        <button type="button" class="btn-mem" data-action="memory-store" title="Store in Memory (MS)">MS</button>
+      </div>
+
+      <!-- Main Buttons Grid (5 Columns) -->
+      <div class="grid-keypad">
+        <!-- Row 1: 2nd, DEG/RAD, Trig Functions -->
+        <button type="button" class="calc-btn btn-sci" id="btn2ndToggle" data-action="toggle-2nd" title="Secondary Functions">2nd</button>
+        <button type="button" class="calc-btn btn-sci" id="angleToggle" data-action="toggle-angle" title="Toggle Degrees / Radians">DEG</button>
+        <button type="button" class="calc-btn btn-sci" data-action="function" data-value="sin" data-function-key="sin" title="Sine / Inverse Sine">sin</button>
+        <button type="button" class="calc-btn btn-sci" data-action="function" data-value="cos" data-function-key="cos" title="Cosine / Inverse Cosine">cos</button>
+        <button type="button" class="calc-btn btn-sci" data-action="function" data-value="tan" data-function-key="tan" title="Tangent / Inverse Tangent">tan</button>
+
+        <!-- Row 2: Powers, Roots, Logarithms -->
+        <button type="button" class="calc-btn btn-sci" data-action="function" data-value="pow2" data-function-key="pow2" title="Square (x²) / Cube (x³)">x²</button>
+        <button type="button" class="calc-btn btn-sci" data-action="operator" data-value="^" title="Power (xʸ)">xʸ</button>
+        <button type="button" class="calc-btn btn-sci" data-action="function" data-value="sqrt" data-function-key="sqrt" title="Square Root (√x) / Cube Root (∛x)">√x</button>
+        <button type="button" class="calc-btn btn-sci" data-action="function" data-value="ln" data-function-key="ln" title="Natural Logarithm (ln) / eˣ">ln</button>
+        <button type="button" class="calc-btn btn-sci" data-action="function" data-value="log" data-function-key="log" title="Common Log (log₁₀) / 10ˣ">log</button>
+
+        <!-- Row 3: Reciprocal, Absolute, Constants, Factorial -->
+        <button type="button" class="calc-btn btn-sci" data-action="function" data-value="inv" title="Reciprocal (1/x)">1/x</button>
+        <button type="button" class="calc-btn btn-sci" data-action="function" data-value="abs" title="Absolute Value (|x|)">|x|</button>
+        <button type="button" class="calc-btn btn-sci" data-action="constant" data-value="π" title="Pi (3.14159...)">π</button>
+        <button type="button" class="calc-btn btn-sci" data-action="constant" data-value="e" title="Euler's Constant (2.71828...)">e</button>
+        <button type="button" class="calc-btn btn-sci" data-action="function" data-value="factorial" title="Factorial (x!)">x!</button>
+
+        <!-- Row 4: Parentheses, Percentage, Clear & Backspace -->
+        <button type="button" class="calc-btn btn-op" data-action="paren" data-value="(" title="Open Parenthesis">(</button>
+        <button type="button" class="calc-btn btn-op" data-action="paren" data-value=")" title="Close Parenthesis">)</button>
+        <button type="button" class="calc-btn btn-op" data-action="function" data-value="percent" title="Percentage (%)">%</button>
+        <button type="button" class="calc-btn btn-danger" data-action="clear" title="Clear All (Escape)">C</button>
+        <button type="button" class="calc-btn btn-danger" data-action="delete" title="Backspace (Delete Last)">⌫</button>
+
+        <!-- Row 5: 7, 8, 9, Modulo, Division -->
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="7">7</button>
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="8">8</button>
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="9">9</button>
+        <button type="button" class="calc-btn btn-op" data-action="operator" data-value=" mod " title="Modulo remainder">mod</button>
+        <button type="button" class="calc-btn btn-op" data-action="operator" data-value=" / " title="Divide (÷)">÷</button>
+
+        <!-- Row 6: 4, 5, 6, Negate, Multiplication -->
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="4">4</button>
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="5">5</button>
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="6">6</button>
+        <button type="button" class="calc-btn btn-op" data-action="toggle-sign" title="Toggle Positive/Negative (±)">±</button>
+        <button type="button" class="calc-btn btn-op" data-action="operator" data-value=" * " title="Multiply (×)">×</button>
+
+        <!-- Row 7: 1, 2, 3, Subtraction, Addition -->
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="1">1</button>
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="2">2</button>
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="3">3</button>
+        <button type="button" class="calc-btn btn-op" data-action="operator" data-value=" - " title="Subtract (−)">−</button>
+        <button type="button" class="calc-btn btn-op" data-action="operator" data-value=" + " title="Add (+)">+</button>
+
+        <!-- Row 8: 0, Decimal point, Double zero, Answer Recall, Equals -->
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="0">0</button>
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value=".">.</button>
+        <button type="button" class="calc-btn btn-num" data-action="digit" data-value="00">00</button>
+        <button type="button" class="calc-btn btn-sci" data-action="memory-recall" title="Recall Answer / Memory">Ans</button>
+        <button type="button" class="calc-btn btn-accent" data-action="equals" title="Calculate Result (Enter)">=</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- History Drawer -->
+  <aside class="history-drawer" id="historyDrawer" aria-label="Calculation History">
+    <div class="history-header">
+      <h3>Calculation History</h3>
+      <button class="control-btn" id="btnCloseHistory" aria-label="Close History Drawer">✕</button>
+    </div>
+    <div class="history-content" id="historyList">
+      <!-- Dynamically generated calculation history items -->
+    </div>
+    <div class="history-footer">
+      <button class="control-btn" id="btnClearHistory" style="flex: 1; justify-content: center;">Clear History</button>
+    </div>
+  </aside>
+
+  <!-- History Overlay Background -->
+  <div class="modal-overlay" id="historyOverlay" aria-hidden="true"></div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="modal-overlay" id="shortcutsOverlay" aria-hidden="true"></div>
+  <div class="modal-dialog" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+    <div class="modal-header">
+      <h3 id="shortcutsTitle">⌨️ Keyboard Shortcuts</h3>
+      <button class="control-btn" id="btnCloseShortcuts" aria-label="Close Shortcuts Dialog">✕</button>
+    </div>
+    <div class="modal-body">
+      <table class="shortcuts-table">
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><kbd>0</kbd> - <kbd>9</kbd> , <kbd>.</kbd></td>
+            <td>Input digits and decimal point</td>
+          </tr>
+          <tr>
+            <td><kbd>+</kbd> , <kbd>-</kbd> , <kbd>*</kbd> , <kbd>/</kbd></td>
+            <td>Basic arithmetic operations</td>
+          </tr>
+          <tr>
+            <td><kbd>^</kbd></td>
+            <td>Exponentiation / Power</td>
+          </tr>
+          <tr>
+            <td><kbd>(</kbd> , <kbd>)</kbd></td>
+            <td>Parentheses</td>
+          </tr>
+          <tr>
+            <td><kbd>%</kbd></td>
+            <td>Percentage (unary postfix)</td>
+          </tr>
+          <tr>
+            <td><kbd>!</kbd></td>
+            <td>Factorial (unary postfix)</td>
+          </tr>
+          <tr>
+            <td><kbd>Enter</kbd> or <kbd>=</kbd></td>
+            <td>Calculate result</td>
+          </tr>
+          <tr>
+            <td><kbd>Backspace</kbd></td>
+            <td>Delete last character / function</td>
+          </tr>
+          <tr>
+            <td><kbd>Escape</kbd></td>
+            <td>Clear all (AC) / close dialogs</td>
+          </tr>
+          <tr>
+            <td><kbd>s</kbd> , <kbd>c</kbd> , <kbd>t</kbd></td>
+            <td>sin( , cos( , tan(</td>
+          </tr>
+          <tr>
+            <td><kbd>l</kbd> , <kbd>n</kbd></td>
+            <td>log₁₀( , ln(</td>
+          </tr>
+          <tr>
+            <td><kbd>r</kbd></td>
+            <td>sqrt( (Square root)</td>
+          </tr>
+          <tr>
+            <td><kbd>p</kbd> , <kbd>e</kbd></td>
+            <td>Constants π and Euler's e</td>
+          </tr>
+          <tr>
+            <td><kbd>d</kbd></td>
+            <td>Toggle DEG / RAD mode</td>
+          </tr>
+          <tr>
+            <td><kbd>h</kbd></td>
+            <td>Toggle calculation history drawer</td>
+          </tr>
+          <tr>
+            <td><kbd>?</kbd></td>
+            <td>Open / close shortcuts guide</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/math-engine.js"></script>
+  <script src="js/calculator.js"></script>
+</body>
+</html>

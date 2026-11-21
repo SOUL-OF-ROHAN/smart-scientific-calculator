@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Scientific Calculator - Unit Test Runner</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --pass: #10b981;
+      --fail: #ef4444;
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .header-links a:hover {
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-val {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+    }
+
+    .stat-val.passed { color: var(--pass); }
+    .stat-val.failed { color: var(--fail); }
+    .stat-val.total { color: var(--accent); }
+
+    .suite-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+
+    .suite-header {
+      padding: 1rem 1.25rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge.pass { background: rgba(16, 185, 129, 0.2); color: var(--pass); }
+    .badge.fail { background: rgba(239, 68, 68, 0.2); color: var(--fail); }
+
+    .test-list {
+      list-style: none;
+    }
+
+    .test-item {
+      padding: 0.75rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+
+    .test-item:last-child {
+      border-bottom: none;
+    }
+
+    .test-item.failed {
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .test-item .test-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .test-icon {
+      font-size: 1rem;
+    }
+
+    .test-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    .error-trace {
+      margin: 0.5rem 1.25rem 0.75rem 2.5rem;
+      padding: 0.75rem;
+      background: rgba(0, 0, 0, 0.3);
+      border-left: 3px solid var(--fail);
+      border-radius: 4px;
+      color: #fca5a5;
+      font-family: monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      border: none;
+      padding: 0.6rem 1.25rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🧪 Calculator Test Suite</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">
+          Infix Tokenizer, Shunting-Yard Parser, RPN Evaluator & Precision Engine
+        </p>
+      </div>
+      <div class="header-links">
+        <button class="btn" onclick="executeAndRender()">Re-run Tests</button>
+        <a href="index.html">Launch Calculator &rarr;</a>
+      </div>
+    </header>
+
+    <div class="summary-bar" id="summaryBar">
+      <div class="stat-card">
+        <div class="stat-label">Total Tests</div>
+        <div class="stat-val total" id="totalCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Passed</div>
+        <div class="stat-val passed" id="passedCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Failed</div>
+        <div class="stat-val failed" id="failedCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Duration</div>
+        <div class="stat-val" id="duration">0 ms</div>
+      </div>
+    </div>
+
+    <div id="resultsContainer"></div>
+  </div>
+
+  <script src="js/math-engine.js"></script>
+  <script src="js/test-suite.js"></script>
+  <script>
+    function executeAndRender() {
+      const startTime = performance.now();
+      const results = TestSuite.runAllTests();
+      const totalTime = (performance.now() - startTime).toFixed(2);
+
+      document.getElementById('totalCount').textContent = results.total;
+      document.getElementById('passedCount').textContent = results.passed;
+      document.getElementById('failedCount').textContent = results.failed;
+      document.getElementById('duration').textContent = totalTime + ' ms';
+
+      const container = document.getElementById('resultsContainer');
+      container.innerHTML = '';
+
+      results.suites.forEach(suite => {
+        const suiteEl = document.createElement('div');
+        suiteEl.className = 'suite-card';
+
+        const isAllPassed = suite.failed === 0;
+        suiteEl.innerHTML = `
+          <div class="suite-header">
+            <span>${suite.name}</span>
+            <span class="badge ${isAllPassed ? 'pass' : 'fail'}">
+              ${suite.passed} / ${suite.tests.length} passed
+            </span>
+          </div>
+          <ul class="test-list">
+            ${suite.tests.map(t => `
+              <li class="test-item ${t.passed ? '' : 'failed'}">
+                <div class="test-info">
+                  <span class="test-icon">${t.passed ? '✅' : '❌'}</span>
+                  <span>${t.name}</span>
+                </div>
+                <span class="test-time">${t.duration.toFixed(2)}ms</span>
+              </li>
+              ${t.error ? `<div class="error-trace">${t.error}</div>` : ''}
+            `).join('')}
+          </ul>
+        `;
+        container.appendChild(suiteEl);
+      });
+
+      console.log(`[TEST RUN FINISHED] ${results.passed}/${results.total} passed in ${totalTime}ms.`);
+    }
+
+    window.addEventListener('DOMContentLoaded', executeAndRender);
+  </script>
+</body>
+</html>
