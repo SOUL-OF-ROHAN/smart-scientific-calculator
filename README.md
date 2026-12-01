@@ -1,5 +1,18 @@
 # 🔬 Smart Scientific Calculator
 
+## 🌐 Live Demo
+
+[![Live on Netlify](https://img.shields.io/badge/Live%20Demo-Netlify-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://rohan-scientific-calculator.netlify.app)
+
+**Live URL:** [https://rohan-scientific-calculator.netlify.app](https://rohan-scientific-calculator.netlify.app)
+
+---
+
+## 📸 Screenshots
+
+### Scientific Calculator Interface
+![Scientific Calculator Interface](./docs/screenshots/calculator-ui.png)
+
 A modern, responsive, high-precision scientific calculator built with **HTML5, CSS3, and Vanilla JavaScript**. Designed with zero external dependencies, enterprise-grade input sanitization, and a mathematically rigorous expression parser.
 
 > **Strict Security Guarantee:** Zero `eval()`, zero `new Function()`, zero dynamic string execution. Fully resilient against script injection and malformed expressions.
